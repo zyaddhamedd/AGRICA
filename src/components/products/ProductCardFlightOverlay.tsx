@@ -116,7 +116,6 @@ export function ProductCardFlightOverlay({
       }
     });
   }, [item.id, onClose, restoreOrigin, triggerElement]);
-  }, [item.id, onClose, triggerElement]);
 
   const handleClose = useCallback(() => {
     if (closingRef.current) return;
@@ -165,27 +164,21 @@ export function ProductCardFlightOverlay({
     closeTimelineRef.current = gsap.timeline({ onComplete: completeClose });
     closeTimelineRef.current
       // 1. Fade backdrop smoothly across the closing duration:
-      .to(backdropRef.current, { opacity: 0, duration: 0.32, ease: "power2.out" }, 0)
       .to(backdropRef.current, { opacity: 0, duration: 0.40, ease: "power2.out" }, 0)
 
       // 2. Dossier rotates edge-on (0° -> -90°) at center:
       .to(backCardRef.current, {
         rotationY: -90,
-        duration: 0.15,
         duration: 0.16,
         ease: "power2.in",
         transformOrigin: "center center",
         force3D: true,
       }, 0)
 
-      // 3. Exactly at 0.15s: SEAMLESS EDGE-ON HANDOFF (0px projected width, identical center & height):
-      .set(backFrameRef.current, { opacity: 0 }, 0.15)
-      .set(frontShellRef.current, { opacity: 1 }, 0.15)
       // 3. Exactly at 0.16s: SEAMLESS EDGE-ON HANDOFF (0px projected width, identical center & height):
       .set(backFrameRef.current, { opacity: 0 }, 0.16)
       .set(frontShellRef.current, { opacity: 1 }, 0.16)
 
-      // 4. Front card executes ONE continuous, smooth return journey from center to origin:
       // 4. Front card executes ONE continuous, smooth return journey from center to origin with cubic deceleration:
       .to(frontShellRef.current, {
         x: 0,
@@ -193,13 +186,10 @@ export function ProductCardFlightOverlay({
         scaleX: 1,
         scaleY: 1,
         rotationY: 0,
-        duration: 0.17,
-        ease: "power2.out",
         duration: 0.26,
         ease: "power3.out",
         transformOrigin: "center center",
         force3D: true,
-      }, 0.15);
       }, 0.16);
   }, [completeClose, originElement]);
 
