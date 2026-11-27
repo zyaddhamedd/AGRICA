@@ -81,10 +81,6 @@ export function GlobalMenu({ isOpen, onClose }: GlobalMenuProps): React.JSX.Elem
       {/* Main Architectural Paper Panel */}
       <aside className="global-menu-panel" ref={panelRef}>
         <div className="menu-panel-head">
-          <div className="menu-origin-signal">
-            <strong style={{ color: "var(--navy)", fontSize: "0.82rem", letterSpacing: "0.18em", fontWeight: 600 }}>AGRĪCA</strong>
-          </div>
-
           <button
             ref={closeButtonRef}
             className="menu-close-btn"
