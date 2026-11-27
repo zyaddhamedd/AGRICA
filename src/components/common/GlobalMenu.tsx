@@ -14,7 +14,8 @@ export const MENU_ITEMS = [
   { number: "02", labelKey: "products", href: "/products" },
   { number: "03", labelKey: "standard", href: "/standard" },
   { number: "04", labelKey: "company", href: "/company" },
-  { number: "05", labelKey: "startTrade", href: "/#trade" },
+  { number: "05", labelKey: "certifications", href: "/certifications" },
+  { number: "06", labelKey: "startTrade", href: "/#trade" },
 ] as const;
 
 export function GlobalMenu({ isOpen, onClose }: GlobalMenuProps): React.JSX.Element {

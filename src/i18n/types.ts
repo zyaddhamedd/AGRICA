@@ -86,6 +86,7 @@ export interface CommonDictionary {
     readonly products: string;
     readonly standard: string;
     readonly company: string;
+    readonly certifications: string;
     readonly startTrade: string;
     readonly menu: string;
     readonly close: string;

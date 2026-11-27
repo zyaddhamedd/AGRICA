@@ -3,7 +3,7 @@ import type { CommonDictionary } from "../../types";
 const common = {
   navigation: {
     primaryLabel: "Primary navigation", siteDialogLabel: "Site navigation", sitePagesLabel: "Site pages",
-    home: "Home", products: "Products", standard: "Our standard", company: "Company", startTrade: "Start a trade",
+    home: "Home", products: "Products", standard: "Our standard", company: "Company", certifications: "Certifications", startTrade: "Start a trade",
     menu: "Menu", close: "Close", openMenu: "Open navigation menu", closeMenu: "Close navigation menu",
     agricaHome: "AGRICA home", cairoEgypt: "Cairo, Egypt", agricultureCairo: "Agriculture Cairo",
     exportStatement: "Egyptian produce. Prepared for global supply.", b2bExport: "B2B agricultural export",

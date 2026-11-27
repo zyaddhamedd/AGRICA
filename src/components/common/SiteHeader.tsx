@@ -106,6 +106,7 @@ export function SiteHeader({
           <div className="visually-hidden" aria-hidden="true">
             <Link href="/products">{common.navigation.products}</Link>
             <Link href="/standard">{common.navigation.standard}</Link>
+            <Link href="/certifications">{common.navigation.certifications}</Link>
           </div>
 
           {/* Right Action Cluster */}

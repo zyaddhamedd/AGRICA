@@ -1,0 +1,373 @@
+/* ==========================================================================
+   AGRICA — The Certification Wall · "Trust, framed."
+   Pure CSS realism: plaster wall, wall-wash lighting, thin walnut mouldings,
+   bevelled passe-partout, glazing reflections. No canvas / WebGL / JS motion.
+   ========================================================================== */
+
+.wall {
+  --wall-tone: #e9e2d6;
+  --wood-dark: #1d130d;
+  --wood-mid: #3a281d;
+  --mat: #f5f1e8;
+  --moulding: clamp(8px, 0.72vw, 11px);
+  --ease-gallery: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: clamp(7.5rem, 15vh, 10rem) var(--gutter) clamp(5.5rem, 12vh, 9rem);
+  overflow-x: clip;
+  color: var(--navy);
+  background-color: var(--wall-tone);
+  background-image:
+    /* ceiling cove: a soft wash of light falling from above */
+    radial-gradient(130% 55% at 50% -12%, rgba(255, 251, 243, 0.7), rgba(255, 251, 243, 0) 62%),
+    /* gentle falloff toward the floor */
+    linear-gradient(180deg, rgba(70, 52, 34, 0) 58%, rgba(70, 52, 34, 0.085) 100%),
+    /* plaster: fine grain + broad, barely-there mottling */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: auto, auto, 260px 260px;
+}
+
+/* --------------------------------------------------------------------------
+   Editorial introduction
+   -------------------------------------------------------------------------- */
+.intro {
+  position: relative;
+  z-index: 2;
+  max-width: 44rem;
+  margin: 0 auto clamp(4rem, 9vh, 6.5rem);
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-eyebrow);
+  letter-spacing: 0.24em;
+  line-height: var(--line-height-eyebrow);
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.eyebrow::before,
+.eyebrow::after {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.title {
+  margin: 1.15rem 0 0;
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-section-title);
+  line-height: var(--line-height-section-title);
+  letter-spacing: var(--letter-spacing-section-title);
+  color: var(--navy);
+}
+
+.title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--green);
+}
+
+:global([dir="rtl"]) .eyebrow,
+:global([dir="rtl"]) .title { letter-spacing: 0; }
+:global([dir="rtl"]) .title { line-height: 1.25; }
+:global([dir="rtl"]) .title em { font-style: normal; }
+
+/* --------------------------------------------------------------------------
+   Gallery layout — 4 across · 2×2 · single column
+   -------------------------------------------------------------------------- */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(2.25rem, 4.2vw, 5rem);
+  row-gap: 4.5rem;
+  align-items: start;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.piece {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Wall-wash scallop from a recessed downlight above each frame. */
+.piece::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -26%;
+  left: 50%;
+  width: 160%;
+  height: 124%;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 34% 26% at 50% 24%, rgba(255, 250, 238, 0.72), rgba(255, 250, 238, 0) 100%),
+    radial-gradient(ellipse 46% 44% at 50% 42%, rgba(255, 245, 224, 0.52), rgba(255, 245, 224, 0.16) 52%, rgba(255, 245, 224, 0) 76%);
+  pointer-events: none;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 292px;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   The frame
+   -------------------------------------------------------------------------- */
+.frame {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: none;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 700ms var(--ease-gallery);
+}
+
+.frame:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 10px;
+}
+
+.moulding {
+  position: relative;
+  display: block;
+  padding: var(--moulding);
+  border-radius: 1px;
+  background:
+    /* light from above: lit top rail, shaded bottom rail */
+    linear-gradient(180deg, rgba(255, 228, 196, 0.13) 0, rgba(255, 228, 196, 0) 9%, rgba(0, 0, 0, 0) 88%, rgba(0, 0, 0, 0.3) 100%),
+    /* fine walnut grain */
+    repeating-linear-gradient(92deg, rgba(255, 226, 190, 0.035) 0 1px, rgba(0, 0, 0, 0) 1px 3px, rgba(0, 0, 0, 0.07) 3px 4px, rgba(0, 0, 0, 0) 4px 7px),
+    linear-gradient(135deg, var(--wood-mid) 0%, var(--wood-dark) 42%, #2c1e15 68%, #160e09 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 1px 1px 0 1px rgba(255, 222, 184, 0.09),
+    0 1px 1px rgba(36, 24, 12, 0.3),
+    0 6px 10px -3px rgba(46, 32, 18, 0.22),
+    0 22px 32px -14px rgba(46, 32, 18, 0.38),
+    0 44px 60px -34px rgba(46, 32, 18, 0.32);
+}
+
+/* Elevated shadow pre-rendered and faded in — cheaper than animating box-shadow. */
+.moulding::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow:
+    0 14px 20px -8px rgba(46, 32, 18, 0.26),
+    0 36px 52px -20px rgba(46, 32, 18, 0.4),
+    0 64px 80px -44px rgba(46, 32, 18, 0.32);
+  opacity: 0;
+  transition: opacity 700ms var(--ease-gallery);
+  pointer-events: none;
+}
+
+/* Passe-partout: warm off-white board, frame lip casting onto it from above. */
+.mat {
+  display: block;
+  padding: 13% 12.5% 15%;
+  background-color: var(--mat);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .28 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 0 0 1px rgba(20, 12, 6, 0.42),
+    inset 0 3px 5px rgba(30, 20, 10, 0.2),
+    inset 0 1px 2px rgba(30, 20, 10, 0.24),
+    inset 2px 0 4px rgba(30, 20, 10, 0.06),
+    inset -2px 0 4px rgba(30, 20, 10, 0.06);
+}
+
+/* Bevelled window cut — the white core catches the light on its upper edge. */
+.bevel {
+  display: block;
+  padding: 3px;
+  background: linear-gradient(180deg, #fffefa 0%, #f3eee3 55%, #e6dfd1 100%);
+  box-shadow: 0 0 0 0.5px rgba(90, 70, 46, 0.18);
+}
+
+.art {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ar, 2400 / 3394);
+  overflow: hidden;
+  background: #fbfaf6;
+  box-shadow: inset 0 1px 2px rgba(40, 28, 16, 0.14);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Glazing: a diagonal sheen and a faint top reflection of the light source. */
+.glass {
+  position: absolute;
+  inset: var(--moulding);
+  display: block;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.17) 41%, rgba(255, 255, 255, 0.05) 47%, rgba(255, 255, 255, 0) 56%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.06) 76%, rgba(255, 255, 255, 0) 82%),
+    linear-gradient(180deg, rgba(255, 250, 238, 0.14) 0%, rgba(255, 250, 238, 0) 26%);
+  background-size: 240% 100%, 100% 100%;
+  background-position: 28% 0, 0 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: background-position 1100ms var(--ease-gallery);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .frame:hover { transform: translateY(-5px); }
+  .frame:hover .moulding::after { opacity: 1; }
+  .frame:hover .glass { background-position: 44% 0, 0 0; }
+}
+
+.frame:focus-visible .moulding::after { opacity: 1; }
+
+/* --------------------------------------------------------------------------
+   Museum identification plaque
+   -------------------------------------------------------------------------- */
+.plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  min-width: min(11.75rem, 100%);
+  max-width: 100%;
+  margin-top: clamp(1.6rem, 2.6vw, 2.2rem);
+  padding: 0.72rem 1.1rem 0.78rem;
+  border-radius: 1px;
+  text-align: center;
+  background: linear-gradient(180deg, #fbf8f2 0%, #f0ebe1 100%);
+  box-shadow:
+    0 0 0 1px rgba(96, 74, 48, 0.1),
+    0 1px 1px rgba(46, 32, 18, 0.14),
+    0 5px 9px -4px rgba(46, 32, 18, 0.2);
+}
+
+.plaqueStandard {
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+
+.plaqueTitle {
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  font-style: italic;
+  line-height: 1.28;
+  color: #3a332a;
+}
+
+.plaqueScope {
+  margin-top: 0.12rem;
+  font-size: 0.56rem;
+  font-weight: 650;
+  letter-spacing: 0.15em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: #8b806f;
+}
+
+.plaqueScope[data-scope="herbs"] { color: #5f8b2c; }
+
+:global([dir="rtl"]) .plaqueTitle { font-style: normal; font-family: var(--font-sans); }
+:global([dir="rtl"]) .plaqueScope { letter-spacing: 0; font-size: 0.68rem; }
+
+/* --------------------------------------------------------------------------
+   Entrance — a single, restrained CSS rise. Starts with the SSR paint,
+   so hydration can never replay it. Skipped entirely for reduced motion.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .intro { animation: wallRise 900ms var(--ease-gallery) both; }
+
+  .piece {
+    animation: wallRise 1100ms var(--ease-gallery) both;
+    animation-delay: calc(160ms + var(--i, 0) * 110ms);
+  }
+
+  .piece::before {
+    animation: wallLight 1600ms ease-out both;
+    animation-delay: calc(80ms + var(--i, 0) * 110ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .moulding::after,
+  .glass { transition: none; }
+  .frame:hover { transform: none; }
+}
+
+@keyframes wallRise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wallLight {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   Tablet — balanced 2 × 2
+   -------------------------------------------------------------------------- */
+@media (max-width: 1099px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(3rem, 9vw, 6rem);
+    row-gap: clamp(4.5rem, 9vw, 6rem);
+    max-width: 44rem;
+  }
+
+  .figure { max-width: 280px; }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile — one frame at a time, generous breathing room
+   -------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .wall { padding-top: clamp(6.5rem, 16vh, 8rem); }
+  .intro { margin-bottom: 3.75rem; }
+
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4.75rem;
+    max-width: 19.5rem;
+  }
+
+  .figure { max-width: min(78vw, 19.5rem); }
+  .piece::before { width: 150%; }
+}

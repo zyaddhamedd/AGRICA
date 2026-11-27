@@ -58,6 +58,7 @@ async function verifyRedirects(): Promise<void> {
       { source: "/products", destination: "/en/products", permanent: true },
       { source: "/standard", destination: "/en/standard", permanent: true },
       { source: "/company", destination: "/en/company", permanent: true },
+      { source: "/certifications", destination: "/en/certifications", permanent: true },
       { source: "/herbs-spices", destination: "/en/herbs-spices", permanent: true },
       { source: "/herbs-spices/products", destination: "/en/herbs-spices/products", permanent: true },
       { source: "/herbs-spices/standard", destination: "/en/herbs-spices/standard", permanent: true },
@@ -66,7 +67,7 @@ async function verifyRedirects(): Promise<void> {
 
   console.log("✓ Locale path generation, replacement, and semantic stripping verified");
   console.log("✓ Thirty locale-prefixed route combinations enumerated");
-  console.log("✓ Six permanent English legacy redirects configured");
+  console.log("✓ Seven permanent English legacy redirects configured");
 }
 
 async function verifyHeaders(): Promise<void> {

@@ -43,7 +43,8 @@ assert.equal(robots().sitemap, `${SITE_ORIGIN}/sitemap.xml`);
 console.log('✓ Canonical normalization, sitemap eligibility, reciprocal language policy, image existence and restricted-route policy');
 
 assert.equal(SEO_PRODUCTS.length, 4);
-assert.equal(entries.length, 47);
+assert.equal(entries.length, 52);
+assert.ok(locales.every((locale) => entries.some((entry) => entry.url === localizedUrl(locale, "/certifications"))));
 assert.ok(SEO_PRODUCTS.every((product) => hasApprovedProductContent(product.id)));
 assert.equal(hasApprovedProductContent("produce:half-fried-french-fries"), false);
 assert.deepEqual(PUBLIC_PRODUCT_CARD_CONTENT["produce:half-fried-french-fries"].fields, []);

@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { labelKey: "products", href: "/products" },
   { labelKey: "standard", href: "/standard" },
   { labelKey: "company", href: "/company" },
+  { labelKey: "certifications", href: "/certifications" },
   { labelKey: "startTrade", href: "/#trade" },
 ] as const;
 

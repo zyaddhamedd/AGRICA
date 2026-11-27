@@ -3,7 +3,7 @@ import { localePath } from "@/i18n/navigation";
 
 export const SITE_ORIGIN = "https://www.agriculturecairo.com";
 export const SITE_LOGO = "/assets/agrica-logo-brand.png";
-export const INDEXABLE_LOCALIZED_PATHS = ["/", "/products", "/standard", "/herbs-spices", "/herbs-spices/products"] as const;
+export const INDEXABLE_LOCALIZED_PATHS = ["/", "/products", "/standard", "/herbs-spices", "/herbs-spices/products", "/certifications"] as const;
 
 export function absoluteUrl(path: string): string {
   const url = new URL(path, SITE_ORIGIN);
