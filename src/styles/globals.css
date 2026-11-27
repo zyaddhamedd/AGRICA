@@ -440,7 +440,7 @@ button { color: inherit; }
 .global-menu-root {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 200;
   pointer-events: none;
   visibility: hidden;
   transition: visibility 0s linear 460ms;
@@ -574,11 +574,38 @@ button { color: inherit; }
 .menu-nav-link:hover .nav-item-label { color: var(--green); transform: translateX(4px); }
 .menu-nav-link:hover .nav-item-arrow { opacity: 1; transform: translate(0, 0); }
 
-.menu-panel-foot { padding-top: 2rem; border-top: 1px solid var(--line); }
-.foot-brand strong { display: block; font-size: 1.15rem; letter-spacing: 0.16em; line-height: 1; }
-.foot-brand small { display: block; font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-top: 0.25rem; }
-.foot-statement { margin: 1rem 0 1.2rem; color: var(--muted); font-size: 0.76rem; line-height: 1.5; }
-.foot-meta { display: flex; justify-content: space-between; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.menu-panel-foot {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.menu-foot-location {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.menu-foot-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.menu-foot-city strong {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--navy);
+  line-height: 1;
+}
+.menu-foot-coords {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  line-height: 1;
+}
 
 /* ==================================================
    HOMEPAGE HERO V3 — Full-Screen Cinematic Living Field

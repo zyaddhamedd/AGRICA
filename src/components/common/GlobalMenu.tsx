@@ -82,10 +82,7 @@ export function GlobalMenu({ isOpen, onClose }: GlobalMenuProps): React.JSX.Elem
       <aside className="global-menu-panel" ref={panelRef}>
         <div className="menu-panel-head">
           <div className="menu-origin-signal">
-            <span className="signal-dot" aria-hidden="true">●</span>
-            <span>30.0444° N</span>
-            <span className="signal-sep">/</span>
-            <span>{common.navigation.cairoEgypt}</span>
+            <strong style={{ color: "var(--navy)", fontSize: "0.82rem", letterSpacing: "0.18em", fontWeight: 600 }}>AGRĪCA</strong>
           </div>
 
           <button
@@ -117,16 +114,12 @@ export function GlobalMenu({ isOpen, onClose }: GlobalMenuProps): React.JSX.Elem
         </nav>
 
         <div className="menu-panel-foot">
-          <div className="foot-brand">
-            <strong>AGRĪCA</strong>
-            <small>{common.navigation.agricultureCairo}</small>
-          </div>
-          <p className="foot-statement">
-            {common.navigation.exportStatement}
-          </p>
-          <div className="foot-meta">
-            <span>{common.navigation.b2bExport}</span>
-            <span>{common.navigation.produceWorlds}</span>
+          <div className="menu-foot-location">
+            <span className="menu-foot-city">
+              <span className="signal-dot" aria-hidden="true">●</span>
+              <strong>Cairo</strong>
+            </span>
+            <span className="menu-foot-coords" dir="ltr">30.0444° N · 31.2357° E</span>
           </div>
         </div>
       </aside>
