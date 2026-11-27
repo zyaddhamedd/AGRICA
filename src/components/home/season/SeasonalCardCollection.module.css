@@ -245,6 +245,8 @@
     gap: var(--card-mobile-gap, 8px) !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -263,11 +265,22 @@
     mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 24px), transparent 100%);
   }
 
+  :global([dir="rtl"]) .cardTrack[data-scrollable="true"] {
+    -webkit-mask-image: linear-gradient(to left, #000 0%, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to left, #000 0%, #000 calc(100% - 24px), transparent 100%);
+  }
+
   .cardSlot {
     flex: 0 0 clamp(96px, calc((100% - 24px) / 3.25), 135px) !important;
     width: clamp(96px, calc((100% - 24px) / 3.25), 135px) !important;
     min-width: 96px;
     scroll-snap-align: start;
+    touch-action: pan-x pan-y;
+  }
+
+  /* Override global `.export-card { touch-action: pan-y; }` which blocked horizontal swiping on mobile. */
+  .cardSlot :global(.export-card) {
+    touch-action: pan-x pan-y;
   }
 
   .mobileSwipeCue {
