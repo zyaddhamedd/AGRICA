@@ -792,6 +792,7 @@
   height: 100%;
   aspect-ratio: auto;
   --card-pad: clamp(0.9rem, 1.35vw, 1.15rem);
+  transition: none !important;
 }
 
 .export-card-scene.is-flight .export-card.is-flight,

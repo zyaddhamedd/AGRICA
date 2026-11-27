@@ -69,10 +69,10 @@ const HERO_MEDIA_ITEMS: readonly HeroMediaItem[] = [
   {
     id: "processing",
     title: "Processing",
-    poster: "/assets/hero/hero_02_processing_poster.avif",
-    posterWebp: "/assets/hero/hero_02_processing_poster.webp",
-    posterFallback: "/assets/hero/hero_02_processing_poster.webp",
-    video: "/assets/hero/hero_02_processing_final.mp4",
+    poster: "/assets/hero/hero_02_processing_citrus_poster.avif",
+    posterWebp: "/assets/hero/hero_02_processing_citrus_poster.webp",
+    posterFallback: "/assets/hero/hero_02_processing_citrus_poster.webp",
+    video: "/assets/hero/hero_02_processing_citrus.mp4",
   },
   {
     id: "packing",

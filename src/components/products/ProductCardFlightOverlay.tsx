@@ -75,6 +75,7 @@ export function ProductCardFlightOverlay({
   const exploreHrefRef = useRef<string | null>(null);
   const originOpacityRef = useRef(originElement.style.opacity);
   const originPointerEventsRef = useRef(originElement.style.pointerEvents);
+  const releaseEnvironmentRef = useRef<(() => void) | null>(null);
   const [ready, setReady] = useState(false);
 
   const worldPrefix = item.worldId === "fresh" ? "FR" : item.worldId === "frozen" ? "FZ" : "DR";
@@ -82,17 +83,31 @@ export function ProductCardFlightOverlay({
   const content = getPublicProductCardContent(item.id);
 
   const restoreOrigin = useCallback(() => {
+    const originScene = originElement.parentElement;
+    originElement.style.transition = "none";
+    if (originScene) originScene.style.transition = "none";
     originElement.style.opacity = originOpacityRef.current;
     originElement.style.pointerEvents = originPointerEventsRef.current;
+    window.requestAnimationFrame(() => {
+      originElement.style.transition = "";
+      if (originScene) originScene.style.transition = "";
+    });
   }, [originElement]);
 
   // The existing flight animation deliberately restores its external origin DOM node.
   // eslint-disable-next-line react-hooks/immutability
   const completeClose = useCallback(() => {
     restoreOrigin();
+    if (overlayRef.current) {
+      overlayRef.current.style.opacity = "0";
+      overlayRef.current.style.pointerEvents = "none";
+    }
+    releaseEnvironmentRef.current?.();
+    if (triggerElement.isConnected) {
+      triggerElement.focus({ preventScroll: true });
+    }
     onClose();
     window.requestAnimationFrame(() => {
-      if (triggerElement.isConnected) triggerElement.focus({ preventScroll: true });
       // Let the existing close cleanup restore the document before native navigation.
       // This keeps browser Back scroll/focus restoration independent of router caches.
       if (exploreHrefRef.current) {
@@ -101,6 +116,7 @@ export function ProductCardFlightOverlay({
       }
     });
   }, [item.id, onClose, restoreOrigin, triggerElement]);
+  }, [item.id, onClose, triggerElement]);
 
   const handleClose = useCallback(() => {
     if (closingRef.current) return;
@@ -138,43 +154,53 @@ export function ProductCardFlightOverlay({
       x: destX,
       y: destY,
       rotationY: 90,
-      scaleX: 1,
+      scaleX: 1.04,
       scaleY: scaleYTarget,
       opacity: 0,
       transformOrigin: "center center",
       force3D: true,
+      autoRound: false,
     });
 
     closeTimelineRef.current = gsap.timeline({ onComplete: completeClose });
     closeTimelineRef.current
       // 1. Fade backdrop smoothly across the closing duration:
-      .to(backdropRef.current, { opacity: 0, duration: 0.34, ease: "power2.out" }, 0)
+      .to(backdropRef.current, { opacity: 0, duration: 0.32, ease: "power2.out" }, 0)
+      .to(backdropRef.current, { opacity: 0, duration: 0.40, ease: "power2.out" }, 0)
 
       // 2. Dossier rotates edge-on (0° -> -90°) at center:
       .to(backCardRef.current, {
         rotationY: -90,
-        duration: 0.14,
+        duration: 0.15,
+        duration: 0.16,
         ease: "power2.in",
         transformOrigin: "center center",
         force3D: true,
       }, 0)
 
-      // 3. Exactly at 0.14s: SEAMLESS EDGE-ON HANDOFF (0px projected width, identical center & height):
-      .set(backFrameRef.current, { opacity: 0 }, 0.14)
-      .set(frontShellRef.current, { opacity: 1 }, 0.14)
+      // 3. Exactly at 0.15s: SEAMLESS EDGE-ON HANDOFF (0px projected width, identical center & height):
+      .set(backFrameRef.current, { opacity: 0 }, 0.15)
+      .set(frontShellRef.current, { opacity: 1 }, 0.15)
+      // 3. Exactly at 0.16s: SEAMLESS EDGE-ON HANDOFF (0px projected width, identical center & height):
+      .set(backFrameRef.current, { opacity: 0 }, 0.16)
+      .set(frontShellRef.current, { opacity: 1 }, 0.16)
 
       // 4. Front card executes ONE continuous, smooth return journey from center to origin:
+      // 4. Front card executes ONE continuous, smooth return journey from center to origin with cubic deceleration:
       .to(frontShellRef.current, {
         x: 0,
         y: 0,
         scaleX: 1,
         scaleY: 1,
         rotationY: 0,
-        duration: 0.20,
+        duration: 0.17,
         ease: "power2.out",
+        duration: 0.26,
+        ease: "power3.out",
         transformOrigin: "center center",
         force3D: true,
-      }, 0.14);
+      }, 0.15);
+      }, 0.16);
   }, [completeClose, originElement]);
 
   useLayoutEffect(() => {
@@ -218,6 +244,34 @@ export function ProductCardFlightOverlay({
 
     // Read originElement bounds AFTER locking body to guarantee pixel-perfect alignment:
     const activeOrigin = originElement.getBoundingClientRect();
+    // Settle any hover transform on the origin scene immediately while invisible so close target is always at rest:
+    const originScene = originElement.parentElement;
+    originElement.style.transition = "none";
+    if (originScene) originScene.style.transition = "none";
+
+    let environmentReleased = false;
+    const releaseEnvironment = () => {
+      if (environmentReleased) return;
+      environmentReleased = true;
+      document.body.style.overflow = previousBodyOverflow;
+      document.body.style.paddingRight = previousBodyPaddingRight;
+      document.body.style.position = previousBodyPosition;
+      document.body.style.top = previousBodyTop;
+      document.body.style.width = previousBodyWidth;
+      const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo({ top: lockedScrollY, left: 0, behavior: "instant" });
+      document.documentElement.style.scrollBehavior = previousScrollBehavior;
+      inerted.forEach(({ element, inert, ariaHidden }) => {
+        if (element.tagName === "SCRIPT") return;
+        element.inert = inert;
+        if (ariaHidden === null) element.removeAttribute("aria-hidden");
+        else element.setAttribute("aria-hidden", ariaHidden);
+      });
+      restoreOrigin();
+    };
+    releaseEnvironmentRef.current = releaseEnvironment;
+
     const target = getExpandedBounds();
     const originCenterX = activeOrigin.left + activeOrigin.width / 2;
     const originCenterY = activeOrigin.top + activeOrigin.height / 2;
@@ -241,6 +295,7 @@ export function ProductCardFlightOverlay({
       opacity: 1,
       transformOrigin: "center center",
       force3D: true,
+      autoRound: false,
     });
 
     // Place backFrame at target, rotated edge-on at -90deg and hidden initially:
@@ -271,7 +326,7 @@ export function ProductCardFlightOverlay({
       openTimelineRef.current = gsap.timeline({ onComplete: () => setReady(true) });
       openTimelineRef.current
         // 1. Fade backdrop in smoothly:
-        .to(backdrop, { opacity: 1, duration: 0.44, ease: "power2.out" }, 0)
+        .to(backdrop, { opacity: 1, duration: 0.38, ease: "power2.out" }, 0)
 
         // 2. Front card lifts, scales height, translates toward center, and turns edge-on (0° -> 90°):
         .to(frontShell, {
@@ -280,27 +335,27 @@ export function ProductCardFlightOverlay({
           scaleY: scaleYTarget,
           scaleX: 1.04,
           rotationY: 90,
-          duration: 0.22,
+          duration: 0.19,
           ease: "power2.in",
           transformOrigin: "center center",
           force3D: true,
         }, 0)
 
-        // 3. Exactly at 0.22s: SEAMLESS EDGE-ON HANDOFF (0px projected width, matching height & center):
-        .set(frontShell, { opacity: 0 }, 0.22)
-        .set(backFrame, { opacity: 1 }, 0.22)
+        // 3. Exactly at 0.19s: SEAMLESS EDGE-ON HANDOFF (0px projected width, matching height & center):
+        .set(frontShell, { opacity: 0 }, 0.19)
+        .set(backFrame, { opacity: 1 }, 0.19)
 
         // 4. Back card emerges from edge-on (-90° -> 0°) and decelerates into center:
         .fromTo(backCard,
           { rotationY: -90, force3D: true },
           {
             rotationY: 0,
-            duration: 0.24,
+            duration: 0.21,
             ease: "power3.out",
             transformOrigin: "center center",
             force3D: true,
           },
-          0.22,
+          0.19,
         );
     }
 
@@ -353,7 +408,7 @@ export function ProductCardFlightOverlay({
       document.body.style.width = previousBodyWidth;
       const previousScrollBehavior = document.documentElement.style.scrollBehavior;
       document.documentElement.style.scrollBehavior = "auto";
-      window.scrollTo(0, lockedScrollY);
+      window.scrollTo({ top: lockedScrollY, left: 0, behavior: "instant" });
       document.documentElement.style.scrollBehavior = previousScrollBehavior;
       inerted.forEach(({ element, inert, ariaHidden }) => {
         if (element.tagName === "SCRIPT") return;
@@ -362,6 +417,8 @@ export function ProductCardFlightOverlay({
         else element.setAttribute("aria-hidden", ariaHidden);
       });
       restoreOrigin();
+      releaseEnvironment();
+      releaseEnvironmentRef.current = null;
     };
   }, [handleClose, originElement, originRect, restoreOrigin]);
 

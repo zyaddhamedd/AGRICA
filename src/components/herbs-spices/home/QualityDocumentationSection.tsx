@@ -6,24 +6,6 @@ import styles from "./QualityDocumentationSection.module.css";
 
 const CERTIFICATE_LOGOS: LogoItem[] = [
   {
-    src: "/certificates/webp/cert-01-phytosanitary-240.webp",
-    srcSet: "/certificates/webp/cert-01-phytosanitary-160.webp 160w, /certificates/webp/cert-01-phytosanitary-240.webp 240w",
-    sizes: "(max-width: 640px) 110px, 150px",
-    width: 240,
-    height: 240,
-    alt: "Agricultural Quality & Export Certificate 1",
-    title: "Phytosanitary & Export Compliance Certificate",
-  },
-  {
-    src: "/certificates/webp/cert-02-iso-240.webp",
-    srcSet: "/certificates/webp/cert-02-iso-160.webp 160w, /certificates/webp/cert-02-iso-240.webp 240w",
-    sizes: "(max-width: 640px) 110px, 150px",
-    width: 240,
-    height: 240,
-    alt: "Agricultural Quality & Export Certificate 2",
-    title: "ISO Quality Management Accreditation",
-  },
-  {
     src: "/certificates/webp/cert-03-organic-240.webp",
     srcSet: "/certificates/webp/cert-03-organic-160.webp 160w, /certificates/webp/cert-03-organic-240.webp 240w",
     sizes: "(max-width: 640px) 110px, 150px",
@@ -58,24 +40,6 @@ const CERTIFICATE_LOGOS: LogoItem[] = [
     height: 240,
     alt: "Agricultural Quality & Export Certificate 6",
     title: "Botanical Purity & Specification Clearance",
-  },
-  {
-    src: "/certificates/webp/cert-07-global-export-240.webp",
-    srcSet: "/certificates/webp/cert-07-global-export-160.webp 160w, /certificates/webp/cert-07-global-export-240.webp 240w",
-    sizes: "(max-width: 640px) 110px, 150px",
-    width: 240,
-    height: 226,
-    alt: "Agricultural Quality & Export Certificate 7",
-    title: "Global Export & Quarantine Clearance",
-  },
-  {
-    src: "/certificates/webp/cert-08-egyptian-origin-240.webp",
-    srcSet: "/certificates/webp/cert-08-egyptian-origin-160.webp 160w, /certificates/webp/cert-08-egyptian-origin-240.webp 240w",
-    sizes: "(max-width: 640px) 110px, 150px",
-    width: 240,
-    height: 180,
-    alt: "Agricultural Quality & Export Certificate 8",
-    title: "Certified Egyptian Origin Export Verification",
   },
 ];
 
