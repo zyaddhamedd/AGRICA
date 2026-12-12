@@ -40,6 +40,7 @@ const common = {
     addToEnquiry: "Zur Anfrage hinzufügen", addedToEnquiry: "Zur Anfrage hinzugefügt", viewMaterial: "Material ansehen",
     hideMaterial: "Material ausblenden", clear: "Löschen", resetCatalogue: "Katalog zurücksetzen", buildQuote: "Anfrage erstellen",
     reviewEnquiry: "Anfrage prüfen", prepareEnquiry: "Anfrage vorbereiten", previewEnquiry: "Anfragevorschau",
+    sendEnquiry: "Anfrage senden", sendingEnquiry: "Wird gesendet...",
   },
   enquiry: {
     exportEnquiry: "Exportanfrage", buildQuotationTitle: "Stellen Sie Ihre Anfrage zusammen.", closeQuotation: "Anfrage schließen",
@@ -55,6 +56,10 @@ const common = {
     selectedMaterials: "Ausgewählte Materialien", closeEnquiry: "Anfrage schließen",
     specificationsPending: "Spezifikationen müssen bestätigt werden.",
     selectedMaterialsLabel: "Ausgewählte Materialien", previewNotice: "Anfragevorschau — die Übermittlung wird später angebunden.",
+    directContact: "Direkte E-Mail bevorzugt?",
+    submitSuccess: "Anfrage gesendet. Unser Exportteam meldet sich in Kürze.",
+    submitError: "Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt.",
+    validationError: "Bitte füllen Sie alle Pflichtfelder mit einer gültigen E-Mail-Adresse aus.",
     enquiryList: "Anfrageliste",
   },
   catalogue: {

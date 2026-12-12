@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./TradeSection.css";
 import { useHomeDictionary, useLocale, useCommonDictionary } from "@/i18n/locale-context";
+import { submitEnquiry } from "@/lib/submit-enquiry";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -31,6 +32,14 @@ export function TradeSection(): React.JSX.Element {
   });
 
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [honeypot, setHoneypot] = useState<string>("");
+  const startedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
 
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -91,12 +100,48 @@ export function TradeSection(): React.JSX.Element {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
+    if (isSubmitting) return;
+
+    const destination = formData.destination.trim();
+    const volume = formData.volume.trim();
+    const company = formData.company.trim();
+    const email = formData.email.trim();
+    if (!destination || !volume || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setSubmitted(false);
-    }, 4000);
+      setErrorMessage(common.enquiry.validationError);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitted(false);
+    setErrorMessage("");
+
+    const result = await submitEnquiry({
+      source: "produce-home",
+      locale,
+      product: formData.product.trim(),
+      destination,
+      volume,
+      company,
+      email,
+      honeypot,
+      startedAt: startedAtRef.current,
+    });
+
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      setSubmitted(true);
+      setFormData({ product: "", destination: "", volume: "", company: "", email: "" });
+      startedAtRef.current = Date.now();
+      setTimeout(() => {
+        setSubmitted(false);
+      }, 6000);
+    } else {
+      setErrorMessage(result.error || common.enquiry.submitError);
+    }
   };
 
   return (
@@ -156,6 +201,7 @@ export function TradeSection(): React.JSX.Element {
                   placeholder={dictionary.destinationPlaceholder}
                   value={formData.destination}
                   onChange={handleChange}
+                  required
                 />
                 <span className="trade-line" aria-hidden="true" />
               </div>
@@ -175,6 +221,7 @@ export function TradeSection(): React.JSX.Element {
                   placeholder={dictionary.volumePlaceholder}
                   value={formData.volume}
                   onChange={handleChange}
+                  required
                 />
                 <span className="trade-line" aria-hidden="true" />
               </div>
@@ -194,6 +241,7 @@ export function TradeSection(): React.JSX.Element {
                   placeholder={dictionary.companyPlaceholder}
                   value={formData.company}
                   onChange={handleChange}
+                  required
                 />
                 <span className="trade-line" aria-hidden="true" />
               </div>
@@ -220,19 +268,35 @@ export function TradeSection(): React.JSX.Element {
             </div>
           </div>
 
-          <p>{common.enquiry.previewNotice} <a href="mailto:info@agriculturecairo.com">{common.actions.contact}</a></p>
+          <input
+            type="text"
+            name="website"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0, pointerEvents: "none" }}
+          />
+
+          <p>{common.enquiry.directContact} <a href="mailto:info@agriculturecairo.com">{common.actions.contact}</a></p>
 
           {/* Submit Action */}
           <div className="trade-submit-wrapper">
-            <button type="submit" className={`trade-submit-btn ${submitted ? "is-submitted" : ""}`}>
-              <span>{common.actions.previewEnquiry}</span>
+            <button type="submit" disabled={isSubmitting} className={`trade-submit-btn ${submitted ? "is-submitted" : ""}`}>
+              <span>{isSubmitting ? common.actions.sendingEnquiry : common.actions.sendEnquiry}</span>
               <svg className="trade-submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
             {submitted && (
               <p className="trade-success-note" role="status" aria-live="polite">
-                {common.enquiry.previewNotice}
+                {common.enquiry.submitSuccess}
+              </p>
+            )}
+            {errorMessage && (
+              <p className="trade-success-note" role="alert" aria-live="assertive" style={{ color: "#9b2c2c" }}>
+                {errorMessage}
               </p>
             )}
           </div>

@@ -40,6 +40,7 @@ const common = {
     addToEnquiry: "Ajouter à la demande", addedToEnquiry: "Ajouté à la demande", viewMaterial: "Voir la matière",
     hideMaterial: "Masquer la matière", clear: "Effacer", resetCatalogue: "Réinitialiser le catalogue", buildQuote: "Créer une demande",
     reviewEnquiry: "Vérifier la demande", prepareEnquiry: "Préparer la demande", previewEnquiry: "Aperçu de la demande",
+    sendEnquiry: "Envoyer la demande", sendingEnquiry: "Envoi en cours...",
   },
   enquiry: {
     exportEnquiry: "Demande export", buildQuotationTitle: "Préparez votre demande.", closeQuotation: "Fermer la demande",
@@ -55,6 +56,10 @@ const common = {
     selectedMaterials: "Matières sélectionnées", closeEnquiry: "Fermer la demande",
     specificationsPending: "Les spécifications restent à confirmer.",
     selectedMaterialsLabel: "Matières sélectionnées", previewNotice: "Aperçu de la demande — l’envoi sera intégré ultérieurement.",
+    directContact: "Vous préférez écrire directement ?",
+    submitSuccess: "Demande envoyée. Notre équipe export vous répondra rapidement.",
+    submitError: "Impossible d’envoyer votre demande. Veuillez réessayer ou nous écrire directement.",
+    validationError: "Veuillez remplir tous les champs requis avec une adresse e-mail valide.",
     enquiryList: "Liste de demande",
   },
   catalogue: {

@@ -40,6 +40,7 @@ const common = {
     addToEnquiry: "Добавить в запрос", addedToEnquiry: "Добавлено в запрос", viewMaterial: "Посмотреть материал",
     hideMaterial: "Скрыть материал", clear: "Очистить", resetCatalogue: "Сбросить каталог", buildQuote: "Сформировать запрос",
     reviewEnquiry: "Проверить запрос", prepareEnquiry: "Подготовить запрос", previewEnquiry: "Предпросмотр запроса",
+    sendEnquiry: "Отправить запрос", sendingEnquiry: "Отправка...",
   },
   enquiry: {
     exportEnquiry: "Экспортный запрос", buildQuotationTitle: "Сформируйте запрос.", closeQuotation: "Закрыть запрос",
@@ -55,6 +56,10 @@ const common = {
     selectedMaterials: "Выбранные материалы", closeEnquiry: "Закрыть запрос",
     specificationsPending: "Характеристики требуют подтверждения.",
     selectedMaterialsLabel: "Выбранные материалы", previewNotice: "Предпросмотр запроса — отправка будет подключена позднее.",
+    directContact: "Предпочитаете написать напрямую?",
+    submitSuccess: "Запрос отправлен. Наша экспортная команда свяжется с вами в ближайшее время.",
+    submitError: "Не удалось отправить запрос. Попробуйте ещё раз или напишите нам напрямую.",
+    validationError: "Заполните все обязательные поля и укажите корректный email.",
     enquiryList: "Список запроса",
   },
   catalogue: {

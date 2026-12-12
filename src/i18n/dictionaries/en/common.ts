@@ -40,6 +40,7 @@ const common = {
     addToEnquiry: "Add to enquiry", addedToEnquiry: "Added to enquiry", viewMaterial: "View material",
     hideMaterial: "Hide material", clear: "Clear", resetCatalogue: "Reset catalogue", buildQuote: "Build a quote",
     reviewEnquiry: "Review enquiry", prepareEnquiry: "Prepare enquiry", previewEnquiry: "Preview enquiry",
+    sendEnquiry: "Send enquiry", sendingEnquiry: "Sending...",
   },
   enquiry: {
     exportEnquiry: "Export enquiry", buildQuotationTitle: "Build your quotation.", closeQuotation: "Close quotation",
@@ -55,6 +56,10 @@ const common = {
     selectedMaterials: "Selected materials", closeEnquiry: "Close enquiry",
     specificationsPending: "Specifications await confirmation.",
     selectedMaterialsLabel: "Selected materials", previewNotice: "Enquiry preview — submission integration coming next.",
+    directContact: "Prefer direct email?",
+    submitSuccess: "Enquiry sent. Our export team will respond shortly.",
+    submitError: "Could not send your enquiry. Please try again or email us directly.",
+    validationError: "Please fill in all required fields with a valid email.",
     enquiryList: "Enquiry list",
   },
   catalogue: {

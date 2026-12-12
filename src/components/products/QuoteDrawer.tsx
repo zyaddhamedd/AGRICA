@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { QuoteItem } from "@/types/agrica";
-import { useCommonDictionary } from "@/i18n/locale-context";
+import { useCommonDictionary, useLocale } from "@/i18n/locale-context";
 import { formatMessage } from "@/i18n/format";
+import { submitEnquiry } from "@/lib/submit-enquiry";
 
 export interface QuoteDrawerProps {
   readonly isOpen: boolean;
@@ -17,14 +18,23 @@ export function QuoteDrawer({
   onRemoveItem,
 }: QuoteDrawerProps): React.JSX.Element {
   const common = useCommonDictionary();
+  const locale = useLocale();
   const [formData, setFormData] = useState({
     destination: "",
     volume: "",
     company: "",
     email: "",
   });
-  const [successMessage, setSuccessMessage] = useState<string>("");
+  const [honeypot, setHoneypot] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [statusMessage, setStatusMessage] = useState<string>("");
+  const [isError, setIsError] = useState<boolean>(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const startedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -50,15 +60,57 @@ export function QuoteDrawer({
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     if (!items.length) {
-      setSuccessMessage(common.enquiry.addProductFirst);
+      setIsError(true);
+      setStatusMessage(common.enquiry.addProductFirst);
       return;
     }
-    setSuccessMessage(
-      common.enquiry.previewNotice
-    );
+
+    const destination = formData.destination.trim();
+    const volume = formData.volume.trim();
+    const company = formData.company.trim();
+    const email = formData.email.trim();
+    if (!destination || !volume || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setIsError(true);
+      setStatusMessage(common.enquiry.validationError);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setIsError(false);
+    setStatusMessage("");
+
+    const result = await submitEnquiry({
+      source: "produce-quote",
+      locale,
+      destination,
+      volume,
+      company,
+      email,
+      items: items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        subtitle: `${item.world} · ${item.family}`,
+      })),
+      honeypot,
+      startedAt: startedAtRef.current,
+    });
+
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      setIsError(false);
+      setStatusMessage(common.enquiry.submitSuccess);
+      setFormData({ destination: "", volume: "", company: "", email: "" });
+      startedAtRef.current = Date.now();
+    } else {
+      setIsError(true);
+      setStatusMessage(result.error || common.enquiry.submitError);
+    }
   };
 
   return (
@@ -116,8 +168,18 @@ export function QuoteDrawer({
           {common.enquiry.empty}
         </p>
 
-        <p>{common.enquiry.previewNotice} <a href="mailto:info@agriculturecairo.com">{common.actions.contact}</a></p>
+        <p>{common.enquiry.directContact} <a href="mailto:info@agriculturecairo.com">{common.actions.contact}</a></p>
         <form className="quote-form" id="quote-form" onSubmit={handleSubmit}>
+          <input
+            type="text"
+            name="website"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0, pointerEvents: "none" }}
+          />
           <label>
             {common.enquiry.destinationMarket}
             <input
@@ -159,13 +221,18 @@ export function QuoteDrawer({
               onChange={handleChange}
             />
           </label>
-          <button type="submit">
-            {common.actions.previewEnquiry} <span aria-hidden="true">↗</span>
+          <button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? common.actions.sendingEnquiry : common.actions.sendEnquiry} <span aria-hidden="true">↗</span>
           </button>
         </form>
 
-        <p className="quote-success" id="quote-success" role="status">
-          {successMessage}
+        <p
+          className="quote-success"
+          id="quote-success"
+          role={isError ? "alert" : "status"}
+          style={isError ? { color: "#9b2c2c" } : undefined}
+        >
+          {statusMessage}
         </p>
       </aside>
     </>

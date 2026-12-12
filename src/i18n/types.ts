@@ -165,6 +165,8 @@ export interface CommonDictionary {
     readonly reviewEnquiry: string;
     readonly prepareEnquiry: string;
     readonly previewEnquiry: string;
+    readonly sendEnquiry: string;
+    readonly sendingEnquiry: string;
   };
   readonly enquiry: {
     readonly exportEnquiry: string;
@@ -193,6 +195,10 @@ export interface CommonDictionary {
     readonly closeEnquiry: string;
     readonly selectedMaterialsLabel: string;
     readonly previewNotice: string;
+    readonly directContact: string;
+    readonly submitSuccess: string;
+    readonly submitError: string;
+    readonly validationError: string;
     readonly specificationsPending: string;
     readonly enquiryList: string;
   };

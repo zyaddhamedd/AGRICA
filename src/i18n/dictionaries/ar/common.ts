@@ -40,6 +40,7 @@ const common = {
     addToEnquiry: "أضف إلى الاستفسار", addedToEnquiry: "أُضيف إلى الاستفسار", viewMaterial: "عرض المادة",
     hideMaterial: "إخفاء المادة", clear: "مسح", resetCatalogue: "إعادة ضبط الكتالوج", buildQuote: "أنشئ طلب تسعير",
     reviewEnquiry: "مراجعة الاستفسار", prepareEnquiry: "إعداد الاستفسار", previewEnquiry: "معاينة الاستفسار",
+    sendEnquiry: "إرسال الاستفسار", sendingEnquiry: "جارٍ الإرسال...",
   },
   enquiry: {
     exportEnquiry: "استفسار تصدير", buildQuotationTitle: "أنشئ طلب التسعير.", closeQuotation: "إغلاق طلب التسعير",
@@ -55,6 +56,10 @@ const common = {
     selectedMaterials: "المواد المختارة", closeEnquiry: "إغلاق الاستفسار",
     specificationsPending: "المواصفات بانتظار التأكيد.",
     selectedMaterialsLabel: "المواد المختارة", previewNotice: "معاينة الاستفسار — سيتم ربط الإرسال لاحقاً.",
+    directContact: "هل تفضل التواصل المباشر عبر البريد؟",
+    submitSuccess: "تم إرسال استفسارك بنجاح. سيتواصل معك فريق التصدير قريباً.",
+    submitError: "تعذر إرسال الاستفسار. يرجى المحاولة مرة أخرى أو مراسلتنا مباشرة.",
+    validationError: "يرجى تعبئة جميع الحقول المطلوبة وإدخال بريد إلكتروني صحيح.",
     enquiryList: "قائمة الاستفسار",
   },
   catalogue: {

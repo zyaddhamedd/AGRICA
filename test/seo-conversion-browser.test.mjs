@@ -5,16 +5,17 @@ const s=await createBrowserSession({baseUrl:process.env.BASE_URL??'http://localh
 const results=[];
 async function visit(route) { await s.navigate(route);await s.waitFor(`location.pathname+location.search===${JSON.stringify(route)}`,'route loaded');await new Promise(r=>setTimeout(r,500)); }
 async function fill(form) {
- await s.evaluate(`(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const e of document.querySelectorAll(${JSON.stringify(form+' input')})){setter.call(e,e.type==='email'?'qa@example.com':'QA');e.dispatchEvent(new Event('input',{bubbles:true}));}})()`);
+ await s.evaluate(`(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const e of document.querySelectorAll(${JSON.stringify(form+' input')})){if(e.name==='website')continue;setter.call(e,e.type==='email'?'qa@example.com':'QA');e.dispatchEvent(new Event('input',{bubbles:true}));}})()`);
 }
 try {
  await s.setViewport(390,900);
  for(const locale of ['en','ar','ru','de','fr']) {
   await visit(`/${locale}`);await fill('#trade form');
-  const notice=await s.evaluate(`(()=>{const p=document.querySelector('#trade form > p').cloneNode(true);p.querySelector('a').remove();return p.textContent.trim()})()`);
+  const directNotice=await s.evaluate(`(()=>{const p=document.querySelector('#trade form > p').cloneNode(true);p.querySelector('a').remove();return p.textContent.trim()})()`);
   await s.evaluate(`document.querySelector('#trade form').requestSubmit()`);
-  await s.waitFor(`!!document.querySelector('.trade-success-note')`,'preview notice');
-  assert.equal(await s.evaluate(`document.querySelector('.trade-success-note').textContent.trim()`),notice);
+  await s.waitFor(`!!document.querySelector('.trade-success-note')`,'trade status note');
+  const tradeStatus=await s.evaluate(`document.querySelector('.trade-success-note').textContent.trim()`);
+  assert.ok(tradeStatus.length>0&&tradeStatus!==directNotice);
   assert.ok(await s.evaluate(`!!document.querySelector('#trade a[href="mailto:info@agriculturecairo.com"]')`));
   await visit(`/${locale}/products?world=frozen`);
   const scene='[data-product-id="produce:half-fried-french-fries"]';
@@ -29,9 +30,10 @@ try {
   await s.waitFor(`document.querySelector('#quote-form')!==null`,'quote form');await fill('#quote-form');
   const quoteNotice=await s.evaluate(`(()=>{const p=document.querySelector('#quote-form').previousElementSibling.cloneNode(true);p.querySelector('a').remove();return p.textContent.trim()})()`);
   await s.evaluate(`document.querySelector('#quote-form').requestSubmit()`);
-  await s.waitFor(`!!document.querySelector('#quote-success').textContent.trim()`,'quote preview status');
-  assert.equal(await s.evaluate(`document.querySelector('#quote-success').textContent.trim()`),quoteNotice);
-  results.push({locale,homePreview:true,unapprovedSpecsHidden:true,identityAndQuoteRetained:true,quotePreview:true});
+  await s.waitFor(`!!document.querySelector('#quote-success').textContent.trim()`,'quote status');
+  const quoteStatus=await s.evaluate(`document.querySelector('#quote-success').textContent.trim()`);
+  assert.ok(quoteStatus.length>0&&quoteStatus!==quoteNotice);
+  results.push({locale,homeEnquiry:true,unapprovedSpecsHidden:true,identityAndQuoteRetained:true,quoteEnquiry:true});
  }
  await visit('/ar/company');
  assert.equal(await s.evaluate(`document.documentElement.dir`),'rtl');
