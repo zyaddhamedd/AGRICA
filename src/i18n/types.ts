@@ -167,6 +167,7 @@ export interface CommonDictionary {
     readonly previewEnquiry: string;
     readonly sendEnquiry: string;
     readonly sendingEnquiry: string;
+    readonly requestQuote: string;
   };
   readonly enquiry: {
     readonly exportEnquiry: string;
@@ -199,6 +200,30 @@ export interface CommonDictionary {
     readonly submitSuccess: string;
     readonly submitError: string;
     readonly validationError: string;
+    readonly productsLabel: string;
+    readonly searchProductsPlaceholder: string;
+    readonly otherNotSure: string;
+    readonly selectedCount: string;
+    readonly noProductsFound: string;
+    readonly destinationCountry: string;
+    readonly searchCountryPlaceholder: string;
+    readonly destinationPortOptional: string;
+    readonly destinationPortPlaceholder: string;
+    readonly volumeLabel: string;
+    readonly volumeLessThanOne: string;
+    readonly volumeOneToFive: string;
+    readonly volumeSixPlus: string;
+    readonly volumeToBeDiscussed: string;
+    readonly volumeCustom: string;
+    readonly customQuantityPlaceholder: string;
+    readonly whatsappOptional: string;
+    readonly whatsappPlaceholder: string;
+    readonly additionalDetailsToggle: string;
+    readonly additionalDetailsHide: string;
+    readonly additionalDetailsPlaceholder: string;
+    readonly confirmationTitle: string;
+    readonly sendAnother: string;
+    readonly noMatchesCustomHint: string;
     readonly specificationsPending: string;
     readonly enquiryList: string;
   };

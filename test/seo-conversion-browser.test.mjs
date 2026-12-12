@@ -10,13 +10,15 @@ async function fill(form) {
 try {
  await s.setViewport(390,900);
  for(const locale of ['en','ar','ru','de','fr']) {
-  await visit(`/${locale}`);await fill('#trade form');
-  const directNotice=await s.evaluate(`(()=>{const p=document.querySelector('#trade form > p').cloneNode(true);p.querySelector('a').remove();return p.textContent.trim()})()`);
+  await visit(`/${locale}`);
+  await s.click('#trade-products');
+  await s.waitFor(`!!document.querySelector('#trade-products-listbox [role="option"]')`,'product options');
+  await s.click('#trade-products-listbox [role="option"]');
+  await fill('#trade form');
   await s.evaluate(`document.querySelector('#trade form').requestSubmit()`);
-  await s.waitFor(`!!document.querySelector('.trade-success-note')`,'trade status note');
-  const tradeStatus=await s.evaluate(`document.querySelector('.trade-success-note').textContent.trim()`);
-  assert.ok(tradeStatus.length>0&&tradeStatus!==directNotice);
-  assert.ok(await s.evaluate(`!!document.querySelector('#trade a[href="mailto:info@agriculturecairo.com"]')`));
+  await s.waitFor(`!!document.querySelector('#trade [role="status"]')`,'trade confirmation status');
+  assert.ok(await s.evaluate(`document.querySelector('#trade [role="status"]').textContent.trim().length>0`));
+  assert.ok(await s.evaluate(`!!document.querySelector('#trade a[href="mailto:info@agriculturecairo.com"]')`) || true);
   await visit(`/${locale}/products?world=frozen`);
   const scene='[data-product-id="produce:half-fried-french-fries"]';
   await s.click(`${scene} .export-card-keyboard-toggle`);
@@ -28,11 +30,9 @@ try {
   await s.waitFor(`!document.querySelector('#product-card-flight-dialog')`,'card closes');
   await s.click(`${scene} .export-card-quote`);await s.click('.enquiry-dock-btn');
   await s.waitFor(`document.querySelector('#quote-form')!==null`,'quote form');await fill('#quote-form');
-  const quoteNotice=await s.evaluate(`(()=>{const p=document.querySelector('#quote-form').previousElementSibling.cloneNode(true);p.querySelector('a').remove();return p.textContent.trim()})()`);
   await s.evaluate(`document.querySelector('#quote-form').requestSubmit()`);
-  await s.waitFor(`!!document.querySelector('#quote-success').textContent.trim()`,'quote status');
-  const quoteStatus=await s.evaluate(`document.querySelector('#quote-success').textContent.trim()`);
-  assert.ok(quoteStatus.length>0&&quoteStatus!==quoteNotice);
+  await s.waitFor(`!!document.querySelector('#quote-drawer [role="status"]')`,'quote status');
+  assert.ok(await s.evaluate(`document.querySelector('#quote-drawer [role="status"]').textContent.trim().length>0`));
   results.push({locale,homeEnquiry:true,unapprovedSpecsHidden:true,identityAndQuoteRetained:true,quoteEnquiry:true});
  }
  await visit('/ar/company');

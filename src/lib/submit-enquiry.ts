@@ -4,12 +4,18 @@ export interface SubmitEnquiryInput {
   readonly source: EnquirySource;
   readonly locale: string;
   readonly product?: string;
+  readonly products?: readonly string[];
   readonly category?: string;
   readonly format?: string;
   readonly destination: string;
+  readonly destinationCountry?: string;
+  readonly destinationPort?: string;
   readonly volume: string;
+  readonly volumeOption?: string;
   readonly company: string;
   readonly email: string;
+  readonly whatsapp?: string;
+  readonly notes?: string;
   readonly items?: readonly EnquiryItem[];
   readonly honeypot?: string;
   readonly startedAt?: number;

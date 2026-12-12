@@ -1,131 +1,177 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./TradeSection.css";
-import { useHomeDictionary, useLocale, useCommonDictionary } from "@/i18n/locale-context";
+import controlStyles from "@/components/enquiry/EnquiryControls.module.css";
+import {
+  AdditionalDetailsField,
+  DestinationSelector,
+  EnquirySuccessPanel,
+  ProductMultiSelect,
+  VolumeSelector,
+  WhatsAppField,
+  type VolumeOptionKey,
+} from "@/components/enquiry/EnquiryControls";
+import {
+  useHomeDictionary,
+  useLocale,
+  useCommonDictionary,
+  useProductsDictionary,
+} from "@/i18n/locale-context";
 import { submitEnquiry } from "@/lib/submit-enquiry";
+import { formatWhatsApp, getVolumeOptions, resolveVolumeText } from "@/lib/enquiry-volume";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export interface TradeFormData {
-  readonly product: string;
-  readonly destination: string;
-  readonly volume: string;
-  readonly company: string;
-  readonly email: string;
-}
-
 export function TradeSection(): React.JSX.Element {
   const common = useCommonDictionary();
   const dictionary = useHomeDictionary().trade;
+  const productsDict = useProductsDictionary().products;
   const locale = useLocale();
-  const [formData, setFormData] = useState<TradeFormData>({
-    product: "",
-    destination: "",
-    volume: "",
-    company: "",
-    email: "",
-  });
 
-  const [submitted, setSubmitted] = useState<boolean>(false);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const [honeypot, setHoneypot] = useState<string>("");
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [country, setCountry] = useState("");
+  const [port, setPort] = useState("");
+  const [volumeKey, setVolumeKey] = useState<VolumeOptionKey | "">("1-5");
+  const [customVolume, setCustomVolume] = useState("");
+  const [company, setCompany] = useState("");
+  const [email, setEmail] = useState("");
+  const [dialCode, setDialCode] = useState("+49");
+  const [whatsappPhone, setWhatsappPhone] = useState("");
+  const [notes, setNotes] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+
+  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const startedAtRef = useRef<number>(0);
+
+  const productOptions = useMemo(
+    () =>
+      Object.entries(productsDict).map(([id, item]) => ({
+        id,
+        name: item.name,
+        aliases: item.aliases,
+      })),
+    [productsDict]
+  );
+
+  const volumeOptions = useMemo(() => getVolumeOptions(common.enquiry), [common.enquiry]);
 
   useEffect(() => {
     startedAtRef.current = Date.now();
   }, []);
 
-  const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLDivElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-
   useEffect(() => {
-    const section = sectionRef.current;
-    const heading = headingRef.current;
-    const form = formRef.current;
-
-    if (!section || !heading || !form) return;
+    if (!sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Heading Stagger Reveal
-      const headingElements = heading.querySelectorAll(".trade-reveal");
-      gsap.fromTo(
-        headingElements,
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 78%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
+      const reveals = headingRef.current?.querySelectorAll(".trade-reveal");
+      if (reveals && reveals.length > 0) {
+        gsap.fromTo(
+          reveals,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 75%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      }
 
-      // Form Fields Stagger Reveal
-      const fieldElements = form.querySelectorAll(".trade-field-group, .trade-submit-wrapper");
-      gsap.fromTo(
-        fieldElements,
-        { opacity: 0, y: 16 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          stagger: 0.08,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: form,
-            start: "top 82%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
+      if (formRef.current) {
+        gsap.fromTo(
+          formRef.current,
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 70%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      }
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const resetForm = () => {
+    setSelectedProducts([]);
+    setCountry("");
+    setPort("");
+    setVolumeKey("1-5");
+    setCustomVolume("");
+    setCompany("");
+    setEmail("");
+    setWhatsappPhone("");
+    setNotes("");
+    setErrorMessage("");
+    setSubmitted(false);
+    startedAtRef.current = Date.now();
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
 
-    const destination = formData.destination.trim();
-    const volume = formData.volume.trim();
-    const company = formData.company.trim();
-    const email = formData.email.trim();
-    if (!destination || !volume || !company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setSubmitted(false);
+    const cleanCountry = country.trim();
+    const cleanPort = port.trim();
+    const cleanCompany = company.trim();
+    const cleanEmail = email.trim();
+    const { volume, volumeOption } = resolveVolumeText(common.enquiry, volumeKey, customVolume);
+
+    if (
+      selectedProducts.length === 0 ||
+      !cleanCountry ||
+      !volume ||
+      !cleanCompany ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+    ) {
       setErrorMessage(common.enquiry.validationError);
       return;
     }
 
+    const destination = cleanPort ? `${cleanCountry} — ${cleanPort}` : cleanCountry;
+    const whatsapp = formatWhatsApp(dialCode, whatsappPhone);
+
     setIsSubmitting(true);
-    setSubmitted(false);
     setErrorMessage("");
 
     const result = await submitEnquiry({
       source: "produce-home",
       locale,
-      product: formData.product.trim(),
+      product: selectedProducts.join(", "),
+      products: selectedProducts,
       destination,
+      destinationCountry: cleanCountry,
+      ...(cleanPort ? { destinationPort: cleanPort } : {}),
       volume,
-      company,
-      email,
+      volumeOption,
+      company: cleanCompany,
+      email: cleanEmail,
+      ...(whatsapp ? { whatsapp } : {}),
+      ...(notes.trim() ? { notes: notes.trim() } : {}),
       honeypot,
       startedAt: startedAtRef.current,
     });
@@ -134,11 +180,6 @@ export function TradeSection(): React.JSX.Element {
 
     if (result.ok) {
       setSubmitted(true);
-      setFormData({ product: "", destination: "", volume: "", company: "", email: "" });
-      startedAtRef.current = Date.now();
-      setTimeout(() => {
-        setSubmitted(false);
-      }, 6000);
     } else {
       setErrorMessage(result.error || common.enquiry.submitError);
     }
@@ -147,7 +188,6 @@ export function TradeSection(): React.JSX.Element {
   return (
     <section className="trade-section" id="trade" ref={sectionRef} aria-labelledby="trade-title">
       <div className="trade-container">
-        {/* Editorial Sales Heading Column */}
         <div className="trade-heading" ref={headingRef}>
           <div className="trade-kicker trade-reveal">
             <span className="trade-kicker-dot" aria-hidden="true" />
@@ -157,150 +197,174 @@ export function TradeSection(): React.JSX.Element {
           <h2 id="trade-title" className="trade-title trade-reveal">
             {dictionary.heading}
             <br />
-            <em className="trade-title-italic">{locale === "en" ? "needs to arrive." : dictionary.emphasis}</em>
+            <em className="trade-title-italic">
+              {locale === "en" ? "needs to arrive." : dictionary.emphasis}
+            </em>
           </h2>
 
-          <p className="trade-subline trade-reveal">
-            {dictionary.description}
-          </p>
+          <p className="trade-subline trade-reveal">{dictionary.description}</p>
         </div>
 
-        {/* Trade Form Column */}
-        <form className="trade-form" ref={formRef} onSubmit={handleSubmit} noValidate>
-          <div className="trade-fields-grid">
-            {/* Field 1: Product */}
-            <div className="trade-field-group">
-              <label htmlFor="trade-product" className="trade-label">
-                {dictionary.product}
-              </label>
-              <div className="trade-input-wrapper">
-                <input
-                  id="trade-product"
-                  type="text"
-                  name="product"
-                  className="trade-input"
-                  placeholder={dictionary.productPlaceholder}
-                  value={formData.product}
-                  onChange={handleChange}
-                />
-                <span className="trade-line" aria-hidden="true" />
+        <div className={controlStyles.themeProduce}>
+          {submitted ? (
+            <EnquirySuccessPanel
+              title={common.enquiry.confirmationTitle}
+              message={common.enquiry.submitSuccess}
+              actionLabel={common.enquiry.sendAnother}
+              onReset={resetForm}
+            />
+          ) : (
+            <form
+              className="trade-form"
+              ref={formRef}
+              onSubmit={handleSubmit}
+              noValidate
+              style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
+            >
+              <input
+                type="text"
+                name="website"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "-9999px",
+                  width: "1px",
+                  height: "1px",
+                  opacity: 0,
+                  pointerEvents: "none",
+                }}
+              />
+
+              <ProductMultiSelect
+                id="trade-products"
+                label={common.enquiry.productsLabel}
+                placeholder={common.enquiry.searchProductsPlaceholder}
+                otherLabel={common.enquiry.otherNotSure}
+                emptyLabel={common.enquiry.noProductsFound}
+                options={productOptions}
+                selected={selectedProducts}
+                onChange={setSelectedProducts}
+              />
+
+              <DestinationSelector
+                idPrefix="trade-dest"
+                locale={locale}
+                countryLabel={common.enquiry.destinationCountry}
+                countryPlaceholder={common.enquiry.searchCountryPlaceholder}
+                portLabel={common.enquiry.destinationPortOptional}
+                portPlaceholder={common.enquiry.destinationPortPlaceholder}
+                noMatchesHint={common.enquiry.noMatchesCustomHint}
+                country={country}
+                port={port}
+                onCountryChange={(val, dial) => {
+                  setCountry(val);
+                  if (dial && !whatsappPhone) setDialCode(dial);
+                }}
+                onPortChange={setPort}
+              />
+
+              <VolumeSelector
+                label={common.enquiry.volumeLabel}
+                options={volumeOptions}
+                selectedKey={volumeKey}
+                customValue={customVolume}
+                customPlaceholder={common.enquiry.customQuantityPlaceholder}
+                onSelectKey={setVolumeKey}
+                onCustomChange={setCustomVolume}
+              />
+
+              <div className={controlStyles.destinationGrid}>
+                <div className={controlStyles.field}>
+                  <label htmlFor="trade-company" className={controlStyles.label}>
+                    {dictionary.company}
+                  </label>
+                  <input
+                    id="trade-company"
+                    type="text"
+                    name="company"
+                    autoComplete="organization"
+                    required
+                    className={controlStyles.input}
+                    placeholder={dictionary.companyPlaceholder}
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                  />
+                </div>
+
+                <div className={controlStyles.field}>
+                  <label htmlFor="trade-email" className={controlStyles.label}>
+                    {dictionary.email}
+                  </label>
+                  <input
+                    id="trade-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    className={controlStyles.input}
+                    placeholder="name@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Field 2: Destination */}
-            <div className="trade-field-group">
-              <label htmlFor="trade-destination" className="trade-label">
-                {dictionary.destination}
-              </label>
-              <div className="trade-input-wrapper">
-                <input
-                  id="trade-destination"
-                  type="text"
-                  name="destination"
-                  className="trade-input"
-                  placeholder={dictionary.destinationPlaceholder}
-                  value={formData.destination}
-                  onChange={handleChange}
-                  required
-                />
-                <span className="trade-line" aria-hidden="true" />
-              </div>
-            </div>
+              <WhatsAppField
+                id="trade-whatsapp"
+                label={common.enquiry.whatsappOptional}
+                placeholder={common.enquiry.whatsappPlaceholder}
+                locale={locale}
+                dialCode={dialCode}
+                phone={whatsappPhone}
+                onDialCodeChange={setDialCode}
+                onPhoneChange={setWhatsappPhone}
+              />
 
-            {/* Field 3: Volume */}
-            <div className="trade-field-group">
-              <label htmlFor="trade-volume" className="trade-label">
-                {dictionary.volume}
-              </label>
-              <div className="trade-input-wrapper">
-                <input
-                  id="trade-volume"
-                  type="text"
-                  name="volume"
-                  className="trade-input"
-                  placeholder={dictionary.volumePlaceholder}
-                  value={formData.volume}
-                  onChange={handleChange}
-                  required
-                />
-                <span className="trade-line" aria-hidden="true" />
-              </div>
-            </div>
+              <AdditionalDetailsField
+                id="trade-notes"
+                toggleLabel={common.enquiry.additionalDetailsToggle}
+                hideLabel={common.enquiry.additionalDetailsHide}
+                placeholder={common.enquiry.additionalDetailsPlaceholder}
+                value={notes}
+                onChange={setNotes}
+              />
 
-            {/* Field 4: Company */}
-            <div className="trade-field-group">
-              <label htmlFor="trade-company" className="trade-label">
-                {dictionary.company}
-              </label>
-              <div className="trade-input-wrapper">
-                <input
-                  id="trade-company"
-                  type="text"
-                  name="company"
-                  className="trade-input"
-                  placeholder={dictionary.companyPlaceholder}
-                  value={formData.company}
-                  onChange={handleChange}
-                  required
-                />
-                <span className="trade-line" aria-hidden="true" />
-              </div>
-            </div>
-
-            {/* Field 5: Email */}
-            <div className="trade-field-group trade-field-full">
-              <label htmlFor="trade-email" className="trade-label">
-                {dictionary.email}
-              </label>
-              <div className="trade-input-wrapper">
-                <input
-                  id="trade-email"
-                  type="email"
-                  name="email"
-                  className="trade-input"
-                  placeholder="name@company.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                />
-                <span className="trade-line" aria-hidden="true" />
-              </div>
-            </div>
-          </div>
-
-          <input
-            type="text"
-            name="website"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", opacity: 0, pointerEvents: "none" }}
-          />
-
-          <p>{common.enquiry.directContact} <a href="mailto:info@agriculturecairo.com">{common.actions.contact}</a></p>
-
-          {/* Submit Action */}
-          <div className="trade-submit-wrapper">
-            <button type="submit" disabled={isSubmitting} className={`trade-submit-btn ${submitted ? "is-submitted" : ""}`}>
-              <span>{isSubmitting ? common.actions.sendingEnquiry : common.actions.sendEnquiry}</span>
-              <svg className="trade-submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </button>
-            {submitted && (
-              <p className="trade-success-note" role="status" aria-live="polite">
-                {common.enquiry.submitSuccess}
+              <p style={{ margin: 0, fontSize: "0.86rem", color: "rgba(0, 32, 80, 0.72)" }}>
+                {common.enquiry.directContact}{" "}
+                <a href="mailto:info@agriculturecairo.com" style={{ color: "inherit" }}>
+                  {common.actions.contact}
+                </a>
               </p>
-            )}
-            {errorMessage && (
-              <p className="trade-success-note" role="alert" aria-live="assertive" style={{ color: "#9b2c2c" }}>
-                {errorMessage}
-              </p>
-            )}
-          </div>
-        </form>
+
+              {errorMessage && (
+                <p className={controlStyles.errorBox} role="alert" aria-live="assertive">
+                  {errorMessage}
+                </p>
+              )}
+
+              <div className="trade-submit-wrapper">
+                <button type="submit" disabled={isSubmitting} className="trade-submit-btn">
+                  <span>
+                    {isSubmitting ? common.actions.sendingEnquiry : common.actions.requestQuote}
+                  </span>
+                  <svg
+                    className="trade-submit-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );

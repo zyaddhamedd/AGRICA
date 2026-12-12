@@ -81,8 +81,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     data.destination,
     data.volume,
     data.product ?? "",
+    data.products?.join(",") ?? "",
     data.category ?? "",
     data.format ?? "",
+    data.whatsapp ?? "",
+    data.notes ?? "",
     data.items?.map((item) => item.id).join(",") ?? "",
   ]);
 
