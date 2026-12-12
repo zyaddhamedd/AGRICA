@@ -3,7 +3,6 @@ import Image from "next/image";
 
 const phones = [
   { city: "Cairo", display: "+20 106 168 0854", href: "tel:+201061680854" },
-  { city: "Calgary", display: "+1 587 917 4538", href: "tel:+15879174538" },
   { city: "Den Haag", display: "+31 6 47 29 69 78", href: "tel:+31647296978" },
 ] as const;
 

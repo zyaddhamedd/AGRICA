@@ -376,7 +376,7 @@ async function runBrowserQASuite() {
       const options = details.querySelectorAll(".phone-options a");
       return options.length === 3;
     })()`);
-    assert.strictEqual(phoneMenuExpanded, true, "Phone directory must disclose Cairo, Calgary, Den Haag offices");
+    assert.strictEqual(phoneMenuExpanded, true, "Phone directory must disclose Cairo and Den Haag offices");
 
     // Test direct file downloads via fetch
     const vcfRes = await fetch(`${BASE_URL}/contact/AGRICA.vcf`);

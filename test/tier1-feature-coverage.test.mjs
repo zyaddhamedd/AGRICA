@@ -216,7 +216,7 @@ try {
     vcfHref: document.querySelector('a[href$=".vcf"]')?.getAttribute("href"),
   }))()`);
   assert.ok(contactAudit.divisionCards === 2, "Contact page must have 2 division cards");
-  assert.equal(contactAudit.phoneLinks.length, 3, "Contact page must have 3 phone numbers (Cairo, Calgary, Den Haag)");
+  assert.equal(contactAudit.phoneLinks.length, 2, "Contact page must have 2 phone numbers (Cairo, Den Haag)");
   assert.equal(contactAudit.mailHref, "mailto:info@agriculturecairo.com", "Contact email link mismatch");
   assert.equal(contactAudit.vcfHref, "/contact/AGRICA.vcf", "Contact vCard link mismatch");
   console.log("  ✓ Contact page verified (divisions, phones, email, vCard).");

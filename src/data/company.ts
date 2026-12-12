@@ -248,15 +248,6 @@ export const COMPANY_LOGISTICS = {
     },
     {
       number: "02",
-      city: "Calgary",
-      country: "Canada",
-      role: "North America Desk",
-      address: "PO Box 381 Station M, Calgary, AB, T2P 2H9, Canada",
-      phone: "+1 587 917 4538",
-      phoneHref: "tel:+15879174538",
-    },
-    {
-      number: "03",
       city: "Den Haag",
       country: "The Netherlands",
       role: "European Trade Desk",
